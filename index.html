@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Timetable Scheduler - SIH 2024</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Smart Timetable Scheduler</h1>
+                <p>Clean & Simple Academic Scheduling</p>
+                <div class="sih-badge">SIH 2024 Solution</div>
+            </div>
+            
+            <div class="role-selection">
+                <h3>Select Your Role</h3>
+                <button id="loginAsAdmin" class="btn-primary btn-large">
+                    <i class="fas fa-user-shield"></i>
+                    Login as Admin
+                </button>
+                
+                <button id="loginAsTeacher" class="btn-secondary btn-large">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    Login as Teacher
+                </button>
+                
+                <button id="loginAsStudent" class="btn-outline btn-large">
+                    <i class="fas fa-user-graduate"></i>
+                    Login as Student
+                </button>
+                
+                <button id="loginAsPublic" class="btn-view btn-large">
+                    <i class="fas fa-eye"></i>
+                    Public View
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appScreen" class="app-container" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Smart Scheduler</h1>
+            </div>
+            <div class="header-right">
+                <button id="darkModeToggle" class="btn-outline btn-small">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <span id="userEmail">Demo User</span>
+                <button id="logoutBtn" class="btn-outline">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <div class="nav-item active" data-tab="manage">
+                <i class="fas fa-database"></i>
+                <span>Manage Data</span>
+            </div>
+            <div class="nav-item" data-tab="generate">
+                <i class="fas fa-magic"></i>
+                <span>Generate Timetable</span>
+            </div>
+            <div class="nav-item" data-tab="view">
+                <i class="fas fa-calendar-alt"></i>
+                <span>View Timetable</span>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page 1: Manage Data -->
+            <div id="manage" class="tab-content active">
+                <div class="page-header">
+                    <h2>Master Data Management</h2>
+                    <p>Define teachers, subjects, and departments once. No duplication needed.</p>
+                    <div class="data-actions">
+                        <button id="exportDataBtn" class="btn-outline">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                        <button id="importDataBtn" class="btn-outline">
+                            <i class="fas fa-upload"></i> Import Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="data-sections">
+                    <!-- Teachers Section -->
+                    <div class="data-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-chalkboard-teacher"></i> Teachers</h3>
+                            <span class="count-badge" id="teacherCount">0</span>
+                        </div>
+                        
+                        <div class="add-form">
+                            <input id="teacherName" type="text" placeholder="Teacher Name (e.g., Prof. Sharma)" class="form-input">
+                            <button id="addTeacher" class="btn-primary">
+                                <i class="fas fa-plus"></i> Add Teacher
+                            </button>
+                        </div>
+                        
+                        <div id="teacherList" class="data-list"></div>
+                    </div>
+
+                    <!-- Subjects Section -->
+                    <div class="data-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-book"></i> Subjects</h3>
+                            <span class="count-badge" id="subjectCount">0</span>
+                        </div>
+                        
+                        <div class="subjects-layout">
+                            <div class="subjects-form">
+                                <div class="form-row">
+                                    <input id="subjectCode" type="text" placeholder="Subject Code (e.g., DBMS)" class="form-input">
+                                    <input id="subjectName" type="text" placeholder="Subject Name" class="form-input">
+                                </div>
+                                
+                                <div class="form-row">
+                                    <select id="subjectType" class="form-input" onchange="if(this.value==='lab') {document.getElementById('hoursPerWeek').value=3; document.getElementById('hoursPerWeek').disabled=true;} else {document.getElementById('hoursPerWeek').disabled=false;}">
+                                        <option value="theory">Theory</option>
+                                        <option value="lab">Lab (3 consecutive periods, once per week)</option>
+                                    </select>
+                                    <input id="hoursPerWeek" type="number" min="1" max="8" value="3" placeholder="Hours/Week" class="form-input">
+                                </div>
+                                
+                                <div class="selection-container">
+                                    <div class="selection-group">
+                                        <label class="selection-label">
+                                            <i class="fas fa-chalkboard-teacher"></i> Teachers
+                                        </label>
+                                        <div class="checkbox-grid scrollable" id="teacherCheckboxes"></div>
+                                    </div>
+                                    
+                                    <div class="selection-group">
+                                        <label class="selection-label">
+                                            <i class="fas fa-building"></i> Departments
+                                            <button type="button" id="selectAllDepts" class="btn-link">
+                                                Select All
+                                            </button>
+                                        </label>
+                                        <div class="checkbox-grid scrollable" id="departmentCheckboxes"></div>
+                                    </div>
+                                </div>
+                                
+                                <button id="addSubject" class="btn-primary btn-large">
+                                    <i class="fas fa-plus"></i> Add Subject
+                                </button>
+                            </div>
+                            
+                            <div class="subjects-list">
+                                <div id="subjectList" class="data-list scrollable"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Departments Section -->
+                    <div class="data-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-building"></i> Departments</h3>
+                            <span class="count-badge" id="departmentCount">0</span>
+                        </div>
+                        
+                        <div class="add-form">
+                            <input id="departmentName" type="text" placeholder="Department Name (e.g., CSE)" class="form-input">
+                            <input id="departmentSections" type="text" placeholder="Sections (e.g., A,B,C)" class="form-input">
+                            <button id="addDepartment" class="btn-primary">
+                                <i class="fas fa-plus"></i> Add Department
+                            </button>
+                        </div>
+                        
+                        <div id="departmentList" class="data-list"></div>
+                    </div>
+
+                    <!-- Classrooms Section -->
+                    <div class="data-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-door-open"></i> Classrooms</h3>
+                            <span class="count-badge" id="classroomCount">0</span>
+                        </div>
+                        
+                        <div class="add-form">
+                            <input id="classroomName" type="text" placeholder="Room Name (e.g., Room 101)" class="form-input">
+                            <input id="classroomCapacity" type="number" min="10" max="200" value="30" placeholder="Capacity" class="form-input">
+                            <select id="classroomType" class="form-input">
+                                <option value="regular">Regular Classroom</option>
+                                <option value="lab">Laboratory</option>
+                                <option value="auditorium">Auditorium</option>
+                            </select>
+                            <button id="addClassroom" class="btn-primary">
+                                <i class="fas fa-plus"></i> Add Classroom
+                            </button>
+                        </div>
+                        
+                        <div id="classroomList" class="data-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2: Generate Timetable -->
+            <div id="generate" class="tab-content">
+                <div class="page-header">
+                    <h2>Generate Timetable</h2>
+                    <p>One-click generation using your master data. No additional input needed.</p>
+                </div>
+
+                <div class="generate-section">
+                    <div class="status-card">
+                        <div class="status-item">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>Teachers: <strong id="genTeacherCount">0</strong></span>
+                        </div>
+                        <div class="status-item">
+                            <i class="fas fa-book"></i>
+                            <span>Subjects: <strong id="genSubjectCount">0</strong></span>
+                        </div>
+                        <div class="status-item">
+                            <i class="fas fa-building"></i>
+                            <span>Sections: <strong id="genSectionCount">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="validation-status" id="validationStatus"></div>
+
+                    <div class="generate-controls">
+                        <button id="generateBtn" class="btn-generate">
+                            <i class="fas fa-magic"></i>
+                            Generate Timetable
+                        </button>
+                    </div>
+
+                    <div id="generateStatus" class="status-message" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Page 3: View Timetable -->
+            <div id="view" class="tab-content">
+                <div class="page-header">
+                    <h2>View Timetable</h2>
+                    <p>Color-coded timetables: Blue = Theory, Violet = Lab, Orange = Lunch</p>
+                </div>
+
+                <div class="view-controls">
+                    <button id="showStudentView" class="btn-view active">
+                        <i class="fas fa-users"></i> Section Timetables
+                    </button>
+                    <button id="showTeacherView" class="btn-view">
+                        <i class="fas fa-chalkboard-teacher"></i> Teacher Timetables
+                    </button>
+                    <button id="exportBtn" class="btn-outline">
+                        <i class="fas fa-download"></i> Export PDF
+                    </button>
+                </div>
+
+                <div id="studentTimetable" class="timetable-container"></div>
+                <div id="teacherTimetable" class="timetable-container" style="display:none;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="demo-data.js"></script>
+</body>
+</html>
